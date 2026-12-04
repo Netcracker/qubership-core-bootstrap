@@ -38,7 +38,7 @@ help:
 	@echo "  full-test                        - Full Istio mesh test flow"
 	@echo "    run-mesh-test                  - Deploy and run mesh smoke test (sub-make)"
 	@echo "    check-ztunnel-Logs             - Verify ztunnel registered mesh-test traffic (all nodes)"
-	@echo "    check-public-gateway-istio-logs  - Verify public gateway received /mesh-test/health"
+	@echo "    check-public-gateway-istio-logs  - Verify public gateway logged the rewritten GET /health"
 	@echo "    check-waypoint-logs            - Verify waypoint saw the rewritten GET /health"
 	@echo "  collect-logs                     - Collect last N lines from ztunnel, waypoint, public-gateway, public-frontend-gateway"
 	@echo ""
@@ -143,13 +143,13 @@ check-public-gateway-istio-logs:
 		exit 1; \
 	fi; \
 	POD=$$(echo "$$PODS" | awk '{print $$1}'); \
-	LOG_MATCH=$$(kubectl logs -n $(NAMESPACE) "$$POD" | grep -F "/mesh-test/health"); \
+	LOG_MATCH=$$(kubectl logs -n $(NAMESPACE) "$$POD" | grep -F '"GET /health '); \
 	if [ -z "$$LOG_MATCH" ]; then \
-		echo "$(RED)Error: no /mesh-test/health entries in public gateway logs$(NC)"; \
+		echo "$(RED)Error: no rewritten GET /health entries in public gateway logs$(NC)"; \
 		exit 1; \
 	fi; \
 	echo "$$LOG_MATCH" | tail -n 1; \
-	echo "$(GREEN)=== Gateway interaction verified (/mesh-test/health found)$(NC)"
+	echo "$(GREEN)=== Gateway interaction verified (rewritten GET /health found)$(NC)"
 	@echo ""
 
 check-waypoint-logs:
@@ -220,7 +220,7 @@ full-test: test-start-message validate-input check-gateway-services run-mesh-tes
 	@echo "$(GREEN)   - Ztunnel is registering traffic for mesh test$(NC)"
 	@echo "$(GREEN)   - Public-gateway-service is pointing to public-gateway-istio$(NC)"
 	@echo "$(GREEN)   - Public-gateway-istio has received traffic for mesh test service$(NC)"
-	@echo "$(GREEN)   - Public gateway routes /mesh-test/health to mesh-test$(NC)"
+	@echo "$(GREEN)   - Public gateway rewrote /mesh-test/health to /health$(NC)"
 	@echo "$(GREEN)   - Waypoint has received traffic for mesh test service$(NC)"
 	@echo ""
 	@echo "$(GREEN)=== Full Istio Mesh test completed for namespace \"$(NAMESPACE)\"(NC)"
