@@ -39,7 +39,7 @@ help:
 	@echo "    run-mesh-test                  - Deploy and run mesh smoke test (sub-make)"
 	@echo "    check-ztunnel-Logs             - Verify ztunnel registered mesh-test traffic (all nodes)"
 	@echo "    check-public-gateway-istio-logs  - Verify public gateway received /mesh-test/health"
-	@echo "    check-waypoint-logs            - Verify waypoint received /mesh-test/health"
+	@echo "    check-waypoint-logs            - Verify waypoint saw the rewritten GET /health"
 	@echo "  collect-logs                     - Collect last N lines from ztunnel, waypoint, public-gateway, public-frontend-gateway"
 	@echo ""
 	@echo "Variables:"
@@ -50,7 +50,7 @@ help:
 	@echo ""
 	@echo "Runs mesh smoke test for the given namespace."
 	@echo "The test verifies that traffic goes through Istio mesh: ztunnel, public-gateway, waypoint."
-	@echo "Confirms that fallback route from Istio public gateway to core-mesh public gateway is working fine."
+	@echo "Confirms that /mesh-test/health reaches mesh-test through the Istio public gateway and the waypoint."
  
 # Validate input parameters
 validate-input:
@@ -160,13 +160,13 @@ check-waypoint-logs:
 		exit 1; \
 	fi; \
 	POD=$$(echo "$$PODS" | awk '{print $$1}'); \
-	LOG_MATCH=$$(kubectl logs -n $(NAMESPACE) "$$POD" | grep -F "/mesh-test/health"); \
+	LOG_MATCH=$$(kubectl logs -n $(NAMESPACE) "$$POD" | grep -F '"GET /health '); \
 	if [ -z "$$LOG_MATCH" ]; then \
-		echo "$(RED)Error: no /mesh-test/health entries in waypoint logs$(NC)"; \
+		echo "$(RED)Error: there are no /health entries in waypoint logs$(NC)"; \
 		exit 1; \
 	fi; \
 	echo "$$LOG_MATCH" | tail -n 1; \
-	echo "$(GREEN)=== Waypoint interaction verified (/mesh-test/health found)$(NC)"
+	echo "$(GREEN)=== Waypoint interaction verified (GET /health found)$(NC)"
 	@echo ""
 
 test-start-message:
@@ -220,7 +220,7 @@ full-test: test-start-message validate-input check-gateway-services run-mesh-tes
 	@echo "$(GREEN)   - Ztunnel is registering traffic for mesh test$(NC)"
 	@echo "$(GREEN)   - Public-gateway-service is pointing to public-gateway-istio$(NC)"
 	@echo "$(GREEN)   - Public-gateway-istio has received traffic for mesh test service$(NC)"
-	@echo "$(GREEN)   - Fallback route on public-gateway-istio is working fine$(NC)"
+	@echo "$(GREEN)   - Public gateway routes /mesh-test/health to mesh-test$(NC)"
 	@echo "$(GREEN)   - Waypoint has received traffic for mesh test service$(NC)"
 	@echo ""
 	@echo "$(GREEN)=== Full Istio Mesh test completed for namespace \"$(NAMESPACE)\"(NC)"
