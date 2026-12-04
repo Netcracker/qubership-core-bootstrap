@@ -39,7 +39,7 @@ help:
 	@echo "    run-mesh-test                  - Deploy and run mesh smoke test (sub-make)"
 	@echo "    check-ztunnel-Logs             - Verify ztunnel registered mesh-test traffic (all nodes)"
 	@echo "    check-public-gateway-istio-logs  - Verify public gateway received /mesh-test/health"
-	@echo "    check-waypoint-logs            - Verify waypoint received /mesh-test/health"
+	@echo "    check-waypoint-logs            - Verify waypoint saw the rewritten GET /health"
 	@echo "  collect-logs                     - Collect last N lines from ztunnel, waypoint, public-gateway, public-frontend-gateway"
 	@echo ""
 	@echo "Variables:"
@@ -160,13 +160,13 @@ check-waypoint-logs:
 		exit 1; \
 	fi; \
 	POD=$$(echo "$$PODS" | awk '{print $$1}'); \
-	LOG_MATCH=$$(kubectl logs -n $(NAMESPACE) "$$POD" | grep -F "/mesh-test/health"); \
+	LOG_MATCH=$$(kubectl logs -n $(NAMESPACE) "$$POD" | grep -F '"GET /health '); \
 	if [ -z "$$LOG_MATCH" ]; then \
-		echo "$(RED)Error: no /mesh-test/health entries in waypoint logs$(NC)"; \
+		echo "$(RED)Error: there are no /health entries in waypoint logs$(NC)"; \
 		exit 1; \
 	fi; \
 	echo "$$LOG_MATCH" | tail -n 1; \
-	echo "$(GREEN)=== Waypoint interaction verified (/mesh-test/health found)$(NC)"
+	echo "$(GREEN)=== Waypoint interaction verified (GET /health found)$(NC)"
 	@echo ""
 
 test-start-message:
