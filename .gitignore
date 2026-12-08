@@ -7,3 +7,7 @@
 /cloud-core-local-dev/istio/test/istio-logs/**
 /cloud-core-configuration/helm-charts/charts/**
 /cloud-core-configuration/helm-charts/Chart.lock
+
+
+# APM dependencies
+apm_modules/
