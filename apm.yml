@@ -1,0 +1,10 @@
+name: qubership-core-bootstrap
+version: 1.0.0
+description: Shared Qubership agent configuration for qubership-core-bootstrap.
+targets:
+  - claude
+  - codex
+  - cursor
+dependencies:
+  apm:
+    - Netcracker/qubership-ai-packages/agent-packages/qubership-repo-essentials#v1.2.0
