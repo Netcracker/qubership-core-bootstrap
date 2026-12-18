@@ -23,6 +23,16 @@
       "enabled": false
     },
     {
+      "description": "qubership-core-mesh-config v1.0.8 and later ship the istio rework, which should have been at least a minor. Keep lts/26.4 on v1.0.7.",
+      "matchBaseBranches": [
+        "lts/26.4"
+      ],
+      "matchPackageNames": [
+        "Netcracker/qubership-core-mesh-config"
+      ],
+      "allowedVersions": "/^v?1\\.0\\.7$/"
+    },
+    {
       "description": "The pull requests of a release line are labelled as such, instead of with the branch:main label of the shared preset.",
       "matchBaseBranches": [
         "/^lts\\/.*/"
