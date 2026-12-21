@@ -1,0 +1,19 @@
+{{/*
+Renders CLOUD_TOPOLOGIES as topologySpreadConstraints, or one default from CLOUD_TOPOLOGY_KEY.
+Fills maxSkew and whenUnsatisfiable only when omitted.
+*/}}
+{{- define "coretpl.topologySpreadConstraints" -}}
+topologySpreadConstraints:
+  {{- $defaultTopology := dict "topologyKey" .Values.CLOUD_TOPOLOGY_KEY "maxSkew" 1 "whenUnsatisfiable" "ScheduleAnyway" }}
+  {{- $selector := dict "matchLabels" (dict "name" (toString .Values.SERVICE_NAME)) }}
+  {{- range .Values.CLOUD_TOPOLOGIES | default (list $defaultTopology) }}
+    {{- $constraint := set (deepCopy .) "labelSelector" $selector }}
+    {{- if eq (index $constraint "maxSkew") nil }}
+      {{- $_ := set $constraint "maxSkew" 1 }}
+    {{- end }}
+    {{- if eq (index $constraint "whenUnsatisfiable") nil }}
+      {{- $_ := set $constraint "whenUnsatisfiable" "ScheduleAnyway" }}
+    {{- end }}
+    {{- list $constraint | toYaml | nindent 2 }}
+  {{- end }}
+{{- end -}}

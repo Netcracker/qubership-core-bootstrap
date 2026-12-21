@@ -69,6 +69,18 @@ spec:
    `coretpl.consulacl.enabled` takes the mode from it, so such a value fails the render whether or not the cluster
    serves the `ConsulACL` CRD.
 
+6. Render pod affinity and topology spread on a Deployment with `coretpl.affinity` and
+   `coretpl.topologySpreadConstraints`. `AFFINITY` must be an object; the helpers substitute `SERVICE_NAME` in
+   affinity and fill a default topology constraint from `CLOUD_TOPOLOGY_KEY` when `CLOUD_TOPOLOGIES` is empty:
+```yaml
+{{- with include "coretpl.affinity" . }}
+{{ . | nindent 6 }}
+{{- end }}
+{{- with include "coretpl.topologySpreadConstraints" . }}
+{{ . | nindent 6 }}
+{{- end }}
+```
+
 ## Configuration
 
 The library requires the following configuration parameters:
@@ -89,6 +101,8 @@ The library requires the following configuration parameters:
 | `ORIGIN_NAMESPACE` | Names the policy `<ORIGIN_NAMESPACE>_<SERVICE_NAME>_read_bluegreen_v2` (read of `bluegreen/`) of the Consul role, and is the composite of step 5 when `BASELINE_ORIGIN` is empty |
 | `BASELINE_ORIGIN` | On a satellite, the composite whose `composite/<BASELINE_ORIGIN>/` the Consul role of step 5 reads |
 | `CORE_TPL_MS_CONSULACL_ENABLED` | `false` turns off the Consul access of step 5; any other value or unset keeps it |
+| `AFFINITY` | Kubernetes affinity object for `coretpl.affinity`. Use `SERVICE_NAME` where a workload name is needed. Since 0.2.7 |
+| `CLOUD_TOPOLOGIES` | Topology spread constraints for `coretpl.topologySpreadConstraints`. Supply `topologyKey` per entry; optional `maxSkew`, `whenUnsatisfiable`, `minDomains`, `matchLabelKeys`. Since 0.2.7 |
 
 ## Version Information
 

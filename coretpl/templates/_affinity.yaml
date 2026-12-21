@@ -1,0 +1,14 @@
+{{/*
+Renders pod affinity from .Values.AFFINITY (object) and substitutes SERVICE_NAME.
+*/}}
+{{- define "coretpl.affinity" -}}
+  {{- with .Values.AFFINITY }}
+    {{- if not (empty .) }}
+      {{- if not (kindIs "map" .) }}
+        {{- fail (printf "AFFINITY must be an object, got %s" (kindOf .)) }}
+      {{- end }}
+affinity:
+      {{- regexReplaceAll "\\bSERVICE_NAME\\b" (toJson .) (toString $.Values.SERVICE_NAME) | fromJson | toYaml | nindent 2 }}
+    {{- end }}
+  {{- end }}
+{{- end -}}
