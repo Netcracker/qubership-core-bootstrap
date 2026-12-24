@@ -32,9 +32,11 @@ spec:
   operatorNamespace: {{ include "coretpl.dbaasNamespace" $ | quote }}
 ```
 
-4. Render the DBaaS Operator CRs, and the mount of the Secret the operator creates, only where the cluster serves the
-   operator API, so the chart still installs on clusters without it. `coretpl.dbaasOperatorEnabled` returns `true`
-   there and an empty string elsewhere:
+4. Render the DBaaS Operator CRs, and the mount of the Secret the operator creates, only when DBaaS operator
+   integration is fully ready in the service namespace. `coretpl.dbaasOperatorEnabled` returns `true` when CRD
+   `dbaas.netcracker.com/v1` is installed and Role plus RoleBinding `dbaas-operator-secrets` exist in
+   `.Values.NAMESPACE` (falls back to the release namespace if unset). It returns an empty string when the CRD
+   is absent or either RBAC object is missing, so charts keep the legacy path during rolling upgrades:
 ```yaml
 {{- if include "coretpl.dbaasOperatorEnabled" $ }}
 apiVersion: dbaas.netcracker.com/v1
@@ -42,6 +44,10 @@ kind: InternalDatabase
 ...
 {{- end }}
 ```
+
+   The helper uses `lookup`, so Helm needs cluster access for an accurate result during install/upgrade.
+   `helm template` without a cluster leaves `lookup` empty and keeps the helper disabled, as when RBAC is missing.
+   The deployer account needs `get` on Roles and RoleBindings in the service namespace when RBAC is already there.
 
 5. `coretpl.bootstrap.hooks` renders the Consul access of the service where `coretpl.consulacl.enabled` returns `true`:
    in the Consul auth modes `hybrid` and `k8s`, on a cluster that serves the `ConsulACL` CRD. It renders:
