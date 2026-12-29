@@ -4,23 +4,30 @@
   "assigneesFromCodeOwners": true,
   "reviewersFromCodeOwners": true,
   "extends": [
-    "github>Netcracker/qubership-core-infra:renovate-core-config"
-  ],
-  "baseBranchPatterns": [
-    "$default",
-    "/^lts\\/.*/"
+    "github>Netcracker/qubership-core-infra:renovate-core-lts-config"
   ],
   "packageRules": [
     {
-      "description": "A release line (lts/*) only takes patch updates, so that a line keeps the minor version it was released with. The branch of an update is named after its base branch.",
+      "description": "The shared rules for LTS branches update only Maven and Go modules. This repository also updates images, GitHub Actions, and the release tags in cloud-core-local-dev/dependencies.mk there.",
       "matchBaseBranches": [
         "/^lts\\/.*/"
       ],
-      "matchUpdateTypes": [
-        "major",
-        "minor"
+      "matchManagers": [
+        "dockerfile",
+        "github-actions",
+        "custom.regex"
       ],
-      "enabled": false
+      "enabled": true
+    },
+    {
+      "description": "Tags of this image start with alpine-, and the shared limit to patch updates in LTS branches does not match them.",
+      "matchBaseBranches": [
+        "/^lts\\/.*/"
+      ],
+      "matchPackageNames": [
+        "ghcr.io/netcracker/qubership-core-base"
+      ],
+      "allowedVersions": "/^alpine-{{major}}\\.{{minor}}\\.\\d+$/"
     },
     {
       "description": "qubership-core-mesh-config v1.0.8 and later ship the istio rework, which should have been at least a minor. Keep lts/26.4 on v1.0.7.",
@@ -31,16 +38,6 @@
         "Netcracker/qubership-core-mesh-config"
       ],
       "allowedVersions": "/^v?1\\.0\\.7$/"
-    },
-    {
-      "description": "The pull requests of a release line are labelled as such, instead of with the branch:main label of the shared preset.",
-      "matchBaseBranches": [
-        "/^lts\\/.*/"
-      ],
-      "labels": [
-        "renovate:core",
-        "branch:lts"
-      ]
     }
   ],
   "customManagers": [
