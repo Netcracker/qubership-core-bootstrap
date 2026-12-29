@@ -8,13 +8,12 @@
   ],
   "packageRules": [
     {
-      "description": "The shared rules for LTS branches update only Maven and Go modules. This repository also updates images, GitHub Actions, and the release tags in cloud-core-local-dev/dependencies.mk there.",
+      "description": "The shared rules for LTS branches update only Maven and Go modules. This repository also updates images and the release tags in cloud-core-local-dev/dependencies.mk there.",
       "matchBaseBranches": [
         "/^lts\\/.*/"
       ],
       "matchManagers": [
         "dockerfile",
-        "github-actions",
         "custom.regex"
       ],
       "enabled": true
